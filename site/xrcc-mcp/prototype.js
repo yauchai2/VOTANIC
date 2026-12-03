@@ -338,9 +338,15 @@ function enableMcp() {
 }
 
 app.addEventListener('click',event => {
-  const control=event.target.closest('[data-action]');
+  const target=event.target;
+  const closePanel=state.surface==='panel'&&!target.closest('.mcp-panel,[data-action="open-panel"]');
+  if(closePanel) state.surface=null;
+
+  const control=target.closest('[data-action]');
   if(!control) {
-    if(state.menu&&!event.target.closest('.pet-menu,.help-menu')) {state.menu=null; render();}
+    const closeMenu=state.menu&&!target.closest('.pet-menu,.help-menu');
+    if(closeMenu) state.menu=null;
+    if(closePanel||closeMenu) render();
     return;
   }
   const name=control.dataset.action;
@@ -386,7 +392,7 @@ app.addEventListener('click',event => {
         if(control.closest('.pet-menu')) state.menu='pet';
         break;
       case 'window-close': leaveSurface(); break;
-      case 'window-minimize': case 'window-restore': return;
+      case 'window-minimize': case 'window-restore': break;
     }
   }
   render();
