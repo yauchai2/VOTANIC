@@ -54,10 +54,11 @@ function readPreference(key, fallback) {
 function savePreference(key, value) {
   try { localStorage.setItem('xrcc-mcp:' + key, JSON.stringify(value)); } catch { /* Private mode. */ }
 }
+const showPet = readPreference('showPet',true);
 const state = {
-  surface:readPreference('welcomeSeen',false)||!readPreference('showPet',true)?null:'welcome',
+  surface:showPet?'welcome':null,
   enabled:readPreference('enabled',false), consent:readPreference('consent',false), verified:false,
-  waiting:false, helpVisible:false, copied:false, copyError:false, showPet:readPreference('showPet',true),
+  waiting:false, helpVisible:false, copied:false, copyError:false, showPet,
   petStyle:readPreference('petStyle','Pixel'), port:readPreference('port',8888), portError:'',
   menu:null, previousSurface:null, consentSource:'welcome', displayMode:'Window',
   resolution:'1920 x 1080 ( Recommended)', language:'English', capFps:false, updateNotices:false,
@@ -315,10 +316,6 @@ function endPointerSelection() {
 document.addEventListener('pointerup',endPointerSelection,true);
 document.addEventListener('pointercancel',endPointerSelection,true);
 
-function dismissWelcome() {
-  savePreference('welcomeSeen',true);
-  state.surface=null;
-}
 function openSettings() {
   if (state.surface==='settings') return;
   state.previousSurface=state.surface;
@@ -329,7 +326,6 @@ function leaveSurface() {
   if (state.menu) {state.menu=null; return;}
   if (state.surface==='consent') state.surface=state.consentSource;
   else if (state.surface==='settings') state.surface=state.previousSurface;
-  else if (state.surface==='welcome'||state.surface==='handoff') dismissWelcome();
   else state.surface=null;
 }
 function enableMcp() {
@@ -354,7 +350,7 @@ app.addEventListener('click',event => {
   } else {
     state.menu=null;
     switch(name){
-      case 'dismiss': case 'close-handoff': dismissWelcome(); break;
+      case 'dismiss': case 'close-handoff': state.surface=null; break;
       case 'start':
         state.consentSource='welcome';
         if(state.enabled) state.surface=state.verified?'handoff':'setup';
@@ -380,7 +376,7 @@ app.addEventListener('click',event => {
       case 'toggle-pet': state.showPet=!state.showPet; savePreference('showPet',state.showPet); break;
       case 'hide-pet':
         state.showPet=false; savePreference('showPet',false);
-        if(state.surface==='welcome') dismissWelcome();
+        if(state.surface==='welcome') state.surface=null;
         break;
       case 'pet-style':
         state.petStyle=control.dataset.style; savePreference('petStyle',state.petStyle);
