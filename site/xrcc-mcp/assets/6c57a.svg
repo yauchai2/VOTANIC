@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="112" height="112" viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logo" opacity="0.8">
+<path id="Vector" d="M112 109.866V75.8635L90.6632 54.9332L112 34.0029V0H77.3367L56 20.9303L34.6632 0H0V34.0029L21.3368 54.9332L0 75.8635V109.866H34.6632L56 88.9362L77.3367 109.866H112ZM108.145 3.78202V30.2327H81.1802V3.78202H108.145ZM78.6538 34.0147H106.54L87.9333 52.267L73.9842 38.5836L78.6538 34.0147ZM5.02886 3.78202H33.0708L106.552 75.8635H78.6658L5.02886 3.78202ZM33.0708 106.084H5.02886L39.285 72.5513L53.27 86.27L33.0708 106.084ZM81.1802 106.084V79.6338H108.145V106.084H81.1802Z" fill="url(#paint0_linear_0_760)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_760" x1="0" y1="0" x2="133.709" y2="65.6583" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5F4B8B"/>
+<stop offset="1" stop-color="#195190"/>
+</linearGradient>
+</defs>
+</svg>

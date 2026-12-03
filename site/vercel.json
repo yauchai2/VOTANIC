@@ -39,6 +39,11 @@
       "permanent": false
     },
     {
+      "source": "/xrcc-mcp",
+      "destination": "/xrcc-mcp/",
+      "permanent": false
+    },
+    {
       "source": "/voyage360",
       "destination": "/voyage360/",
       "permanent": false

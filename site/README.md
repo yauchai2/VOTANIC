@@ -5,6 +5,7 @@ List every public prototype on the [Votanic Prototypes hub](https://votanic-prot
 ## Permanent prototype addresses
 
 - Remote Trigger: https://votanic-proto.vercel.app/remote-trigger/
+- XRCC MCP: https://votanic-proto.vercel.app/xrcc-mcp/
 - AI Provider: https://votanic-proto.vercel.app/ai-provider/
 - Voyage 360 Loading Enhancement: https://votanic-proto.vercel.app/voyage360/
 - Voyage 360 Asset Panel: https://votanic-proto.vercel.app/voyage360-asset-panel/
