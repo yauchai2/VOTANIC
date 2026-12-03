@@ -119,10 +119,11 @@ function petControls() {
     +'<button class="menu-row" type="button" data-action="hide-pet">Hide Pet</button></div>';
 }
 
-function heading(title, lead, step='', icon='') {
+function heading(title, lead, step='', icon='', hint='') {
   const art = !icon?'':icon==='spinner'?'<span class="wait">'+image(icon)+'</span>':image(icon);
   return '<div class="dialog-heading"><div class="title-row">'+art+'<h1 id="surface-title">'+title+'</h1>'
-    +(step?'<span class="step">'+step+' of 3</span>':'')+'</div><p class="lead">'+lead+'</p></div>';
+    +(step?'<span class="step">'+step+' of 3</span>':'')+'</div><p class="lead">'+lead+'</p>'
+    +(hint?'<p class="lead">'+hint+'</p>':'')+'</div>';
 }
 
 function portRow() {
@@ -160,7 +161,8 @@ function setupSurface() {
       +portRow()+promptSection(true)+(state.helpVisible&&waiting?alert(noRequest):'');
   } else {
     kind = ' handoff';
-    content = heading('Try your first scene','In the same AI client chat, ask your agent to create a test project with one cube.','','checked')
+    content = heading('Try your first scene','In the same AI client chat, ask your agent to create a test project with one cube.','','checked',
+      'To change connection settings later, open MCP in the top-right corner.')
       +'<div class="actions">'+action('Close','close-handoff')+'</div>';
   }
   return '<section class="bubble'+kind+'" aria-labelledby="surface-title">'+content+prototypeControls()+'</section>';
