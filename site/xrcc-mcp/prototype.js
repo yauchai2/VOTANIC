@@ -23,7 +23,7 @@ const tips = {
   awaiting:'XRCC is waiting for the first valid request from your AI client.',
   off:'Enable MCP to allow local AI tools to access XRCC.',
   stop:'Disable access for local AI tools.',
-  dismiss:'Close this Mascot message.',
+  dismiss:'Dismiss this welcome message.',
   pet:'Right-click for Pet settings.',
   style:'Change how the Pet looks in XRCC.',
   mode:'Choose how XRCC appears on your display.',
@@ -33,11 +33,11 @@ const tips = {
   settingsClose:'Close Settings.',close:'Close XRCC.',minimize:'Minimize XRCC.',restore:'Restore the XRCC window.',
 };
 const tooltipWidths = {
-  port:320, setup:320, mcp:156, serverOn:300, awaiting:320, off:276, stop:216,
+  port:320, setup:344, mcp:156, serverOn:300, awaiting:344, off:276, stop:216,
   dismiss:204, pet:186, style:226, mode:260, resolution:280, fps:248, updates:318,
   settingsClose:118, close:104, minimize:116, restore:174,
 };
-const risk = 'While MCP is on, any program on this computer can access XRCC. AI edits can’t be undone in XRCC. Save first and work on a copy.';
+const risk = 'While MCP is on, any program on this PC can access XRCC. AI edits can’t be undone in XRCC. Save first and work on a copy.';
 const noRequest = 'No request received yet. Check the workspace and port in your AI client. Then ask your agent to read XRCC status.';
 const copyFeedbackMs = 2000;
 const params = new URLSearchParams(location.search);
@@ -141,7 +141,7 @@ function heading(title, lead, step='', icon='') {
 
 function portRow() {
   return '<div class="port-row"><span class="info-label">'+labelWithInfo('Port','port')+'</span>'
-    +'<div class="port-field"><span class="dot'+(state.verified?' verified':'')+'"></span>'
+    +'<div class="port-field">'
     +'<input id="mcp-port" class="port-input" type="text" inputmode="numeric" aria-label="Port" value="'+esc(state.portDraft??state.port)+'" data-focus="port" aria-invalid="'+!!state.portError+'"'
     +(state.portError?' aria-describedby="port-error"':'')+'></div></div>'
     +(state.portError?'<p class="port-error" id="port-error" role="alert">'+esc(state.portError)+'</p>':'');
@@ -192,7 +192,7 @@ function setupSurface() {
 }
 
 function mcpPanel() {
-  const status = state.verified?'On':'Awaiting agent';
+  const status = state.verified?'<span class="dot" aria-hidden="true"></span>On':'Awaiting agent';
   const badge = state.enabled?'<span class="badge'+(state.verified?' verified':'')+'" tabindex="0" data-tip="'+(state.verified?'serverOn':'awaiting')+'">'+status+'</span>':'';
   const spinner = state.waiting&&!state.verified?'<span class="wait">'+image('spinner')+'</span>':'';
   return '<section class="mcp-panel'+(state.enabled?'':' off')+'" aria-label="MCP panel">'
@@ -414,7 +414,7 @@ app.addEventListener('click',event => {
       case 'toggle-pet': state.showPet=!state.showPet; savePreference('showPet',state.showPet); break;
       case 'hide-pet':
         state.showPet=false; savePreference('showPet',false);
-        if(state.surface==='welcome') state.surface=null;
+        if(['welcome','mascot-status','consent','setup','wait','handoff'].includes(state.surface)) state.surface=null;
         break;
       case 'pet-style':
         state.petStyle=control.dataset.style; savePreference('petStyle',state.petStyle);
