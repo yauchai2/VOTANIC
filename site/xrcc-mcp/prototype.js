@@ -114,7 +114,7 @@ function segmented() {
 
 function petControls() {
   if (!state.showPet) return '';
-  const pet = '<button class="pet" type="button" aria-label="Pet" aria-haspopup="true" aria-expanded="'+(state.menu==='pet')+'" data-action="pet-menu" data-tip="pet">'+image('pet')+'</button>';
+  const pet = '<button class="pet" type="button" aria-label="Pet" aria-expanded="'+(state.surface==='welcome')+'" data-action="open-pet-welcome" data-tip="pet">'+image('pet')+'</button>';
   if (state.menu!=='pet') return pet;
   return pet+'<div class="pet-menu" aria-label="Pet menu"><p class="style-label">Pet Style</p>'+segmented()
     +'<button class="menu-row" type="button" data-action="open-settings">Pet Settings</button>'
@@ -352,14 +352,14 @@ app.addEventListener('click',event => {
   const name=control.dataset.action;
   if(name==='copy') {void copySetup(); return;}
   if(name==='simulate-connection') {acknowledgeRequest(); return;}
-  if(['file-menu','project-menu','edit-menu','view-menu','help','pet-menu'].includes(name)){
-    const menu=name==='pet-menu'?'pet':name;
-    state.menu=state.menu===menu?null:menu;
+  if(['file-menu','project-menu','edit-menu','view-menu','help'].includes(name)){
+    state.menu=state.menu===name?null:name;
   } else {
     state.menu=null;
     switch(name){
       case 'dismiss': case 'close-handoff': state.surface=null; break;
       case 'close-mascot': leaveSurface(); break;
+      case 'open-pet-welcome': if(!state.surface) state.surface='welcome'; break;
       case 'start':
         state.consentSource='welcome';
         if(state.enabled) state.surface=state.verified?'handoff':'setup';
