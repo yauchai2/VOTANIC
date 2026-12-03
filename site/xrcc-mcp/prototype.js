@@ -8,12 +8,12 @@ const setupPrompt = await fetch('./setup-prompt.txt').then(response => {
 
 const files = {
   logo:'8b371.svg', minimize:'8d412.svg', restore:'85595.svg', close:'6dec9.svg', pet:'3621f.png',
-  dismiss:'00331.svg', warning:'c3374.svg', info:'35cd7.svg', copy:'6ed04.svg', activeCopy:'249e3.svg',
+  dismiss:'00331.svg', warning:'c3374.svg', info:'35cd7.svg', copy:'6ed04.svg', activeCopy:'01e09.svg',
   copied:'565cd.svg', spinner:'3c9dc.svg', checked:'4ba35.svg', settings:'c4e22.svg', display:'de9c4.svg',
   control:'a5012.svg', edit:'9c15a.svg', network:'859e3.svg', sketchfab:'e34d5.svg', security:'5b37a.svg',
   license:'f9d98.svg', devices:'6f5a0.svg', connections:'f08ec.svg', watermark:'6c57a.svg',
   settingsClose:'8cd3a.svg', modeInfo:'f5f1c.svg', resolutionInfo:'22d81.svg', fpsInfo:'e1316.svg',
-  preferenceInfo:'0c5ab.svg', knob:'d6373.svg',
+  preferenceInfo:'0c5ab.svg', hiddenPetInfo:'22f0a.svg', knob:'d6373.svg',
 };
 const tips = {
   port:'Local port used by your AI client. Range: 1024–65535.',
@@ -33,6 +33,11 @@ const tips = {
   updates:'Show a notification when an XRCC update is available.',
   settingsClose:'Close Settings.',close:'Close XRCC.',minimize:'Minimize XRCC.',restore:'Restore the XRCC window.',
 };
+const tooltipWidths = {
+  port:320, setup:320, mcp:156, connected:300, awaiting:320, off:276, stop:216,
+  dismiss:204, pet:186, style:226, mode:260, resolution:280, fps:248, updates:318,
+  settingsClose:118, close:104, minimize:116, restore:174,
+};
 const risk = 'While MCP is on, any program on this computer can access XRCC. AI edits can’t be undone in XRCC. Save first and work on a copy.';
 const noRequest = 'No request received yet. Check the workspace and port in your AI client. Then ask your agent to read XRCC status.';
 const paste = 'Paste the setup prompt into your AI client and send it.';
@@ -43,7 +48,7 @@ const screens = {
   A6:{surface:'wait',enabled:true,helpVisible:true}, B1:{surface:'panel',enabled:false},
   B2:{surface:'panel',enabled:true}, B3:{surface:'panel',enabled:true,waiting:true,copied:true},
   B4:{surface:'panel',enabled:true,verified:true}, B6:{surface:'panel',enabled:true,waiting:true,helpVisible:true,copied:true},
-  C1:{menu:'pet',showPet:true}, C2:{surface:'settings',showPet:true}, C3:{surface:'settings',showPet:false},
+  C1:{surface:null,menu:'pet',showPet:true}, C2:{surface:'settings',showPet:true}, C3:{surface:'settings',showPet:false},
 };
 
 function readPreference(key, fallback) {
@@ -116,7 +121,7 @@ function petControls() {
   if (!state.showPet) return '';
   const pet = '<button class="pet" type="button" aria-label="Pet" aria-expanded="'+(state.surface==='welcome')+'" data-action="open-pet-welcome" data-tip="pet">'+image('pet')+'</button>';
   if (state.menu!=='pet') return pet;
-  return pet+'<div class="pet-menu" aria-label="Pet menu"><p class="style-label">Pet Style</p>'+segmented()
+  return pet+'<div class="pet-menu" aria-label="Pet menu"><div class="pet-menu-style"><p class="style-label">Pet Style</p>'+segmented()+'</div>'
     +'<button class="menu-row" type="button" data-action="open-settings">Pet Settings</button>'
     +'<button class="menu-row" type="button" data-action="hide-pet">Hide Pet</button></div>';
 }
@@ -139,10 +144,11 @@ function portRow() {
 function promptSection(inSetup) {
   const feedback = inSetup ? state.surface==='wait' : state.waiting||state.verified;
   const caption = inSetup?'<p class="prompt-caption">Connection instructions</p>':'';
+  const preview = esc(promptText()).replace(/C:\/\S+/g,'<span class="prompt-path">$&</span>');
   return '<div class="prompt-section"><div class="prompt-header"><span class="info-label">'+labelWithInfo('Setup prompt','setup')+'</span>'
-    +'<button type="button" class="copy'+(feedback?' feedback':'')+'" data-action="copy" aria-label="Copy setup prompt">'
+    +'<button type="button" class="copy'+(feedback?' feedback':'')+(state.copied?' copied':'')+'" data-action="copy" aria-label="Copy setup prompt">'
     +image(state.copied?'copied':feedback?'activeCopy':'copy')+'<span>'+(state.copied?'Copied':'Copy')+'</span></button></div>'
-    +'<div class="prompt-preview">'+caption+'<p class="prompt-text">'+esc(promptText()).replace(/(:\d+\/)(mcp)/,'$1<wbr>$2')+'</p></div>'
+    +'<div class="prompt-preview">'+caption+'<p class="prompt-text">'+preview+'</p></div>'
     +(state.copyError?'<p class="port-error" role="alert">Could not copy the setup prompt. Try again.</p>':'')+'</div>';
 }
 
@@ -214,7 +220,7 @@ function settings() {
     +'<div class="checkbox-row"><input type="checkbox" aria-label="Cap FPS" data-setting="capFps" '+(state.capFps?'checked':'')+'><span class="info-label">'+labelWithInfo('Cap FPS','fps','fpsInfo')+'</span></div>'
     +'<div class="checkbox-row"><input type="checkbox" aria-label="Show new version notification" data-setting="updateNotices" '+(state.updateNotices?'checked':'')+'><span class="info-label">'+labelWithInfo('Show new version notification','updates','preferenceInfo')+'</span></div></div>'
     +'<div class="pet-preferences"><div class="pet-toggle-row"><p class="subhead">Show Pet</p>'+toggle(state.showPet,'toggle-pet','Show Pet')+'</div>'
-    +'<div class="setting-row"><span class="info-label">'+labelWithInfo('Pet Style','style','preferenceInfo')+'</span>'+segmented()+'</div></div></section></div></section>';
+    +'<div class="setting-row"><span class="info-label">'+labelWithInfo('Pet Style','style',state.showPet?'preferenceInfo':'hiddenPetInfo')+'</span>'+segmented()+'</div></div></section></div></section>';
 }
 
 function currentScreen() {
@@ -274,6 +280,8 @@ async function copySetup() {
 function acknowledgeRequest() {
   if (!canSimulateConnection()) return;
   clearTimeout(waitTimer);
+  clearTimeout(copyTimer);
+  state.copied=false;
   state.verified=true;
   state.waiting=false;
   state.helpVisible=false;
@@ -434,15 +442,17 @@ function showTooltip(trigger) {
   tooltipTimer=setTimeout(() => {
     if(!trigger.isConnected) return;
     tooltip.textContent=tips[key];
-    tooltip.classList.toggle('above',key==='pet');
+    tooltip.style.width=tooltipWidths[key]?tooltipWidths[key]+'px':'';
     tooltip.hidden=false;
     trigger.setAttribute('aria-describedby','tooltip');
     const rect=trigger.getBoundingClientRect();
+    const above=key==='pet'||(rect.bottom+8+tooltip.offsetHeight>innerHeight&&rect.top>tooltip.offsetHeight+8);
     const mid=rect.left+rect.width/2;
     const left=Math.max(8,Math.min(innerWidth-tooltip.offsetWidth-8,mid-tooltip.offsetWidth/2));
+    tooltip.classList.toggle('above',above);
     tooltip.style.left=left+'px';
-    tooltip.style.top=(key==='pet'?rect.top-tooltip.offsetHeight-8:rect.bottom+8)+'px';
-    tooltip.style.setProperty('--tip-arrow',Math.max(7,Math.min(tooltip.offsetWidth-12,mid-left-4))+'px');
+    tooltip.style.top=(above?rect.top-tooltip.offsetHeight-8:rect.bottom+8)+'px';
+    tooltip.style.setProperty('--tip-arrow',Math.max(8,Math.min(tooltip.offsetWidth-8,mid-left))+'px');
   },250);
 }
 app.addEventListener('pointerover',event => {
