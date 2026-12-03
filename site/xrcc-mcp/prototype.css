@@ -87,6 +87,10 @@ h1,h2{font-size:24px;line-height:32px;font-weight:700}
 .prompt-text{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:60px}
 .mcp-panel{position:absolute;right:135px;top:48px;width:440px;max-width:calc(100% - 32px);padding:16px;z-index:3;display:flex;flex-direction:column;gap:16px;background:var(--xrcc-surface-canvas)}
 .mcp-panel .prompt-preview{background:var(--xrcc-surface-elevated)}
+.prototype-controls{position:absolute;right:0;display:flex;align-items:center;gap:var(--xrcc-spacing-12);padding:var(--xrcc-spacing-8);border:1px solid var(--xrcc-border-default);border-radius:var(--xrcc-radius-md);background:var(--xrcc-surface-panel);white-space:nowrap}
+.prototype-controls span{padding-left:var(--xrcc-spacing-4);color:var(--xrcc-text-secondary);font-size:12px}
+.bubble .prototype-controls{bottom:calc(100% + 12px)}
+.mcp-panel .prototype-controls{top:calc(100% + 12px)}
 .badge{border-radius:6px;padding:3px 8px;font-size:12px;line-height:18px;color:var(--xrcc-status-warning-text);background:var(--xrcc-status-warning-background);cursor:help;white-space:nowrap}
 .badge.verified{color:var(--xrcc-status-success-text);background:var(--xrcc-status-success-background)}
 .switch{width:40px;height:23px;flex:none;display:block;position:relative;background:var(--xrcc-surface-elevated);border-radius:99px;transition:background .1s}
@@ -137,4 +141,5 @@ h1,h2{font-size:24px;line-height:32px;font-weight:700}
   .settings-content{padding:30px 18px}.setting-row{grid-template-columns:1fr}.pet-preferences{margin-top:32px}
 }
 @media(max-height:670px){.bubble{bottom:122px;max-height:calc(100% - 168px);overflow:auto}.dismiss{top:4px;right:4px}.pet{bottom:16px}.pet-menu{bottom:66px}.mcp-panel{max-height:calc(100% - 56px);overflow:auto}}
+@media(max-height:670px){.bubble .prototype-controls,.mcp-panel .prototype-controls{position:fixed;top:auto;right:auto;left:16px;bottom:16px}}
 @media(prefers-reduced-motion:reduce){.wait{animation:none}.switch,.switch img{transition:none}}

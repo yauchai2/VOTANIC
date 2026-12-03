@@ -163,7 +163,7 @@ function setupSurface() {
     content = heading('Try your first scene','In the same AI client chat, ask your agent to create a test project with one cube.','','checked')
       +'<div class="actions">'+action('Close','close-handoff')+'</div>';
   }
-  return '<section class="bubble'+kind+'" aria-labelledby="surface-title">'+content+'</section>';
+  return '<section class="bubble'+kind+'" aria-labelledby="surface-title">'+content+prototypeControls()+'</section>';
 }
 
 function mcpPanel() {
@@ -174,7 +174,18 @@ function mcpPanel() {
     +'<div class="server-header"><div class="status-line">'+spinner+'<span>MCP Server</span>'+badge+'</div>'
     +toggle(state.enabled,'mcp-toggle','MCP Server',state.enabled?'stop':'off')+'</div>'
     +(state.enabled?portRow()+promptSection(false)+(state.helpVisible?alert(noRequest):'')
-      :'<p class="lead">Enable MCP to let an AI agent work with XRCC on this computer.</p>'+alert(risk))+'</section>';
+      :'<p class="lead">Enable MCP to let an AI agent work with XRCC on this computer.</p>'+alert(risk))
+    +prototypeControls()+'</section>';
+}
+
+function canSimulateConnection() {
+  return state.enabled && !state.verified && (state.surface==='wait'||state.surface==='panel');
+}
+
+function prototypeControls() {
+  if (!canSimulateConnection()) return '';
+  return '<aside class="prototype-controls" aria-label="Prototype controls"><span>Prototype</span>'
+    +action('Simulate agent connection','simulate-connection','primary')+'</aside>';
 }
 
 function settings() {
@@ -256,14 +267,19 @@ async function copySetup() {
 }
 
 function acknowledgeRequest() {
-  if (!state.enabled||state.verified) return;
+  if (!canSimulateConnection()) return;
   clearTimeout(waitTimer);
   state.verified=true;
   state.waiting=false;
   state.helpVisible=false;
-  if (state.surface==='wait'||state.surface==='setup') state.surface='handoff';
+  if (state.surface==='wait') state.surface='handoff';
   announcement.textContent='Connection verified.';
   render();
+  const result = app.querySelector(state.surface==='handoff'?'#surface-title':'.badge.verified');
+  if (result) {
+    if (state.surface==='handoff') result.tabIndex=-1;
+    result.focus({preventScroll:true});
+  }
 }
 
 function updatePort(raw) {
@@ -329,6 +345,7 @@ app.addEventListener('click',event => {
   }
   const name=control.dataset.action;
   if(name==='copy') {void copySetup(); return;}
+  if(name==='simulate-connection') {acknowledgeRequest(); return;}
   if(['file-menu','project-menu','edit-menu','view-menu','help','pet-menu'].includes(name)){
     const menu=name==='pet-menu'?'pet':name;
     state.menu=state.menu===menu?null:menu;
