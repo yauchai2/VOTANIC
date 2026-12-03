@@ -19,12 +19,11 @@ const tips = {
   port:'Local port used by your AI client. Range: 1024–65535.',
   setup:'Copy the full prompt into your AI client to connect it to XRCC.',
   mcp:'Open the MCP panel.',
-  connected:'XRCC received a valid MCP request from your AI client.',
+  serverOn:'The MCP server is running on this PC.',
   awaiting:'XRCC is waiting for the first valid request from your AI client.',
   off:'Enable MCP to allow local AI tools to access XRCC.',
   stop:'Disable access for local AI tools.',
   dismiss:'Dismiss this welcome message.',
-  closeMascot:'Close this message.',
   pet:'Right-click for Pet settings.',
   style:'Change how the Pet looks in XRCC.',
   mode:'Choose how XRCC appears on your display.',
@@ -34,20 +33,21 @@ const tips = {
   settingsClose:'Close Settings.',close:'Close XRCC.',minimize:'Minimize XRCC.',restore:'Restore the XRCC window.',
 };
 const tooltipWidths = {
-  port:320, setup:320, mcp:156, connected:300, awaiting:320, off:276, stop:216,
+  port:320, setup:320, mcp:156, serverOn:300, awaiting:320, off:276, stop:216,
   dismiss:204, pet:186, style:226, mode:260, resolution:280, fps:248, updates:318,
   settingsClose:118, close:104, minimize:116, restore:174,
 };
 const risk = 'While MCP is on, any program on this computer can access XRCC. AI edits can’t be undone in XRCC. Save first and work on a copy.';
 const noRequest = 'No request received yet. Check the workspace and port in your AI client. Then ask your agent to read XRCC status.';
-const paste = 'Paste the setup prompt into your AI client and send it.';
+const copyFeedbackMs = 2000;
+const params = new URLSearchParams(location.search);
 const styles = ['Modern','Future','Pixel'];
 const screens = {
   A1:{surface:'welcome'}, A2:{surface:'consent'}, A3:{surface:'setup',enabled:true},
   A4:{surface:'wait',enabled:true,copied:true}, A5:{surface:'handoff',enabled:true,verified:true},
   A6:{surface:'wait',enabled:true,helpVisible:true}, B1:{surface:'panel',enabled:false},
   B2:{surface:'panel',enabled:true}, B3:{surface:'panel',enabled:true,waiting:true,copied:true},
-  B4:{surface:'panel',enabled:true,verified:true}, B6:{surface:'panel',enabled:true,waiting:true,helpVisible:true,copied:true},
+  B4:{surface:'panel',enabled:true,verified:true}, B6:{surface:'panel',enabled:true,waiting:true,helpVisible:true},
   C1:{surface:null,menu:'pet',showPet:true}, C2:{surface:'settings',showPet:true}, C3:{surface:'settings',showPet:false},
 };
 
@@ -68,7 +68,7 @@ const state = {
   petStyle:readPreference('petStyle','Pixel'), port:readPreference('port',8888), portError:'',
   menu:null, previousSurface:null, consentSource:'welcome', displayMode:'Window',
   resolution:'1920 x 1080 ( Recommended)', language:'English', capFps:false, updateNotices:false,
-  ...screens[new URLSearchParams(location.search).get('screen')],
+  ...screens[params.get('screen')],
 };
 let copyTimer;
 let waitTimer;
@@ -126,11 +126,10 @@ function petControls() {
     +'<button class="menu-row" type="button" data-action="hide-pet">Hide Pet</button></div>';
 }
 
-function heading(title, lead, step='', icon='', hint='') {
+function heading(title, lead, step='', icon='') {
   const art = !icon?'':icon==='spinner'?'<span class="wait">'+image(icon)+'</span>':image(icon);
   return '<div class="dialog-heading"><div class="title-row">'+art+'<h1 id="surface-title">'+title+'</h1>'
-    +(step?'<span class="step">'+step+' of 3</span>':'')+'</div><p class="lead">'+lead+'</p>'
-    +(hint?'<p class="lead">'+hint+'</p>':'')+'</div>';
+    +(step?'<span class="step">'+step+' of 3</span>':'')+'</div><p class="lead">'+lead+'</p></div>';
 }
 
 function portRow() {
@@ -142,14 +141,16 @@ function portRow() {
 }
 
 function promptSection(inSetup) {
-  const feedback = inSetup ? state.surface==='wait' : state.waiting||state.verified;
   const caption = inSetup?'<p class="prompt-caption">Connection instructions</p>':'';
   const preview = esc(promptText()).replace(/C:\/\S+/g,'<span class="prompt-path">$&</span>');
-  return '<div class="prompt-section"><div class="prompt-header"><span class="info-label">'+labelWithInfo('Setup prompt','setup')+'</span>'
-    +'<button type="button" class="copy'+(feedback?' feedback':'')+(state.copied?' copied':'')+'" data-action="copy" aria-label="Copy setup prompt">'
-    +image(state.copied?'copied':feedback?'activeCopy':'copy')+'<span>'+(state.copied?'Copied':'Copy')+'</span></button></div>'
+  return '<div class="prompt-section"><div class="prompt-header"><span class="info-label">'+labelWithInfo('Setup prompt','setup')+'</span></div>'
     +'<div class="prompt-preview">'+caption+'<p class="prompt-text">'+preview+'</p></div>'
     +(state.copyError?'<p class="port-error" role="alert">Could not copy the setup prompt. Try again.</p>':'')+'</div>';
+}
+
+function copyActions() {
+  return '<div class="actions"><button type="button" class="action primary copy'+(state.copied?' copied':'')+'" data-action="copy">'
+    +image(state.copied?'copied':'activeCopy')+'<span>'+(state.copied?'Copied':'Copy prompt')+'</span></button></div>';
 }
 
 function setupSurface() {
@@ -157,35 +158,36 @@ function setupSurface() {
   let kind = '';
   if (state.surface==='welcome') {
     kind = ' welcome';
-    content = heading('Connect an AI agent','I’m XR. I can help you connect an AI agent to XRCC.')
+    content = heading('Connect an AI agent','I’m XR. I’ll guide you through setup.')
       +'<div class="actions">'+action('Set up now','start','primary')+action('Later','dismiss')+'</div>';
   } else if (state.surface==='consent') {
     content = heading('Enable MCP','Allow local AI tools to read and edit XRCC projects.','1')
       +alert(risk)+'<div class="actions">'+action('Cancel','cancel')+action('Enable MCP','enable','primary')+'</div>';
   } else if (state.surface==='setup'||state.surface==='wait') {
     const waiting = state.surface==='wait';
-    content = heading(waiting?'Waiting for your agent':'Copy the setup prompt',paste,waiting?'3':'2',waiting?'spinner':'')
-      +portRow()+promptSection(true)+(state.helpVisible&&waiting?alert(noRequest):'');
+    const instruction = waiting?'Send the prompt in your AI client to verify setup.':'Paste this prompt into your AI client and send it.';
+    content = heading(waiting?'Waiting for your agent':'Copy the setup prompt',instruction,waiting?'3':'2',waiting?'spinner':'')
+      +portRow()+promptSection(true)+(state.helpVisible&&waiting?alert(noRequest):'')+copyActions();
   } else {
     kind = ' handoff';
-    content = heading('We are all ready to go!','In the same AI client chat, ask your agent to create a test project with one cube.','','checked',
-      'To change connection settings later, open MCP in the top-right corner.')
-      +'<div class="actions">'+action('Go to MCP Settings','open-panel','primary')+action('Close','close-handoff')+'</div>';
+    content = heading('Test request received','XRCC received a valid request from your AI client.','','checked')
+      +'<div class="actions">'+action('Close','close-handoff')+action('Open MCP panel','open-panel','primary')+'</div>';
   }
-  const closeTip = state.surface==='welcome'?'dismiss':'closeMascot';
-  const close = '<button type="button" class="dismiss" aria-label="Close Mascot message" data-action="close-mascot" data-tip="'+closeTip+'">'+image('dismiss')+'</button>';
+  const close = state.surface==='welcome'
+    ? '<button type="button" class="dismiss" aria-label="Close Mascot message" data-action="close-mascot" data-tip="dismiss">'+image('dismiss')+'</button>'
+    : '';
   return '<section class="bubble'+kind+'" aria-labelledby="surface-title">'+content+prototypeControls()+close+'</section>';
 }
 
 function mcpPanel() {
-  const status = state.verified?'Connected':'Awaiting agent';
-  const badge = state.enabled?'<span class="badge'+(state.verified?' verified':'')+'" tabindex="0" data-tip="'+(state.verified?'connected':'awaiting')+'">'+status+'</span>':'';
+  const status = state.verified?'On':'Awaiting agent';
+  const badge = state.enabled?'<span class="badge'+(state.verified?' verified':'')+'" tabindex="0" data-tip="'+(state.verified?'serverOn':'awaiting')+'">'+status+'</span>':'';
   const spinner = state.waiting&&!state.verified?'<span class="wait">'+image('spinner')+'</span>':'';
   return '<section class="mcp-panel'+(state.enabled?'':' off')+'" aria-label="MCP panel">'
     +'<div class="server-header"><div class="status-line">'+spinner+'<span>MCP Server</span>'+badge+'</div>'
     +toggle(state.enabled,'mcp-toggle','MCP Server',state.enabled?'stop':'off')+'</div>'
-    +(state.enabled?portRow()+promptSection(false)+(state.helpVisible?alert(noRequest):'')
-      :'<p class="lead">Enable MCP to let an AI agent work with XRCC on this computer.</p>'+alert(risk))
+    +(state.enabled?portRow()+promptSection(false)+(state.helpVisible?alert(noRequest):'')+copyActions()
+      :'<p class="lead">Enable MCP so an AI client can work with XRCC.</p>'+alert(risk))
     +prototypeControls()+'</section>';
 }
 
@@ -194,7 +196,7 @@ function canSimulateConnection() {
 }
 
 function prototypeControls() {
-  if (!canSimulateConnection()) return '';
+  if (params.get('simulate')!=='1'||!canSimulateConnection()) return '';
   return '<aside class="prototype-controls" aria-label="Prototype controls"><span>Prototype</span>'
     +action('Simulate agent connection','simulate-connection','primary')+'</aside>';
 }
@@ -210,7 +212,7 @@ function settings() {
   const fields = selects.map(([name,key,values,tip,icon])=>'<div class="setting-row"><span class="info-label">'+(tip?labelWithInfo(name,tip,icon):name)
     +'</span><span class="select-wrap"><select class="select" aria-label="'+name+'" id="'+key+'" data-setting="'+key+'">'+values.map(value=>'<option'+(state[key]===value?' selected':'')+'>'+esc(value)+'</option>').join('')+'</select></span></div>').join('');
   return '<section class="settings" role="dialog" aria-labelledby="settings-title"><header class="settings-header">'+image('settings')
-    +'<span id="settings-title" class="heading">My Setting</span><button class="settings-close" type="button" data-action="close-settings" aria-label="Close Settings" data-tip="settingsClose">'+image('settingsClose')+'</button></header>'
+    +'<span id="settings-title" class="heading">My Settings</span><button class="settings-close" type="button" data-action="close-settings" aria-label="Close Settings" data-tip="settingsClose">'+image('settingsClose')+'</button></header>'
     +'<div class="settings-body"><aside class="settings-sidebar" aria-label="Settings categories"><div class="settings-nav">'
     +side.map(([name,icon])=>'<div class="nav-item'+(name==='Display'?' active':'')+'">'+image(icon)+'<span>'+name+'</span></div>').join('')
     +'</div><div class="settings-watermark">'+image('watermark')+'</div><span class="version">Version 3.1.0</span></aside>'
@@ -259,7 +261,7 @@ function startWaiting() {
 
 function resetFeedback() {
   clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => {state.copied=false; render();},2000);
+  copyTimer = setTimeout(() => {state.copied=false; render();},copyFeedbackMs);
 }
 
 async function copySetup() {
@@ -270,10 +272,14 @@ async function copySetup() {
     if (state.surface==='setup') {
       state.surface='wait';
       startWaiting();
-    } else if (state.surface==='panel'&&!state.verified&&!state.waiting) startWaiting();
+    } else if (state.helpVisible || (state.surface==='panel'&&!state.verified&&!state.waiting)) startWaiting();
     announcement.textContent='Setup prompt copied.';
     resetFeedback();
-  } catch { state.copyError=true; }
+  } catch {
+    clearTimeout(copyTimer);
+    state.copied=false;
+    state.copyError=true;
+  }
   render();
 }
 
@@ -286,7 +292,7 @@ function acknowledgeRequest() {
   state.waiting=false;
   state.helpVisible=false;
   if (state.surface==='wait') state.surface='handoff';
-  announcement.textContent='Connection verified.';
+  announcement.textContent='Test request received.';
   render();
   const result = app.querySelector(state.surface==='handoff'?'#surface-title':'.badge.verified');
   if (result) {
