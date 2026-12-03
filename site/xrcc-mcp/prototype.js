@@ -24,6 +24,7 @@ const tips = {
   off:'Enable MCP to allow local AI tools to access XRCC.',
   stop:'Disable access for local AI tools.',
   dismiss:'Dismiss this welcome message.',
+  closeMascot:'Close this message.',
   pet:'Right-click for Pet settings.',
   style:'Change how the Pet looks in XRCC.',
   mode:'Choose how XRCC appears on your display.',
@@ -151,8 +152,7 @@ function setupSurface() {
   if (state.surface==='welcome') {
     kind = ' welcome';
     content = heading('Connect an AI agent','I’m XR. I can help you connect an AI agent to XRCC.')
-      +'<div class="actions">'+action('Set up now','start','primary')+action('Later','dismiss')+'</div>'
-      +'<button type="button" class="dismiss" aria-label="Dismiss welcome" data-action="dismiss" data-tip="dismiss">'+image('dismiss')+'</button>';
+      +'<div class="actions">'+action('Set up now','start','primary')+action('Later','dismiss')+'</div>';
   } else if (state.surface==='consent') {
     content = heading('Enable MCP','Allow local AI tools to read and edit XRCC projects.','1')
       +alert(risk)+'<div class="actions">'+action('Cancel','cancel')+action('Enable MCP','enable','primary')+'</div>';
@@ -162,11 +162,13 @@ function setupSurface() {
       +portRow()+promptSection(true)+(state.helpVisible&&waiting?alert(noRequest):'');
   } else {
     kind = ' handoff';
-    content = heading('Try your first scene','In the same AI client chat, ask your agent to create a test project with one cube.','','checked',
+    content = heading('We are all ready to go!','In the same AI client chat, ask your agent to create a test project with one cube.','','checked',
       'To change connection settings later, open MCP in the top-right corner.')
-      +'<div class="actions">'+action('Close','close-handoff')+'</div>';
+      +'<div class="actions">'+action('Go to MCP Settings','open-panel','primary')+action('Close','close-handoff')+'</div>';
   }
-  return '<section class="bubble'+kind+'" aria-labelledby="surface-title">'+content+prototypeControls()+'</section>';
+  const closeTip = state.surface==='welcome'?'dismiss':'closeMascot';
+  const close = '<button type="button" class="dismiss" aria-label="Close Mascot message" data-action="close-mascot" data-tip="'+closeTip+'">'+image('dismiss')+'</button>';
+  return '<section class="bubble'+kind+'" aria-labelledby="surface-title">'+content+prototypeControls()+close+'</section>';
 }
 
 function mcpPanel() {
@@ -351,6 +353,7 @@ app.addEventListener('click',event => {
     state.menu=null;
     switch(name){
       case 'dismiss': case 'close-handoff': state.surface=null; break;
+      case 'close-mascot': leaveSurface(); break;
       case 'start':
         state.consentSource='welcome';
         if(state.enabled) state.surface=state.verified?'handoff':'setup';

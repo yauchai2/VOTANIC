@@ -57,12 +57,14 @@ h1,h2{font-size:24px;line-height:32px;font-weight:700}
 .title-row h1{flex:1;min-width:0}
 .step{color:var(--xrcc-text-subtle);white-space:nowrap}
 .lead{color:var(--xrcc-text-secondary)}
-.dismiss{position:absolute;right:-8px;top:-8px;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--xrcc-border-default);border-radius:50%;background:rgba(0,0,0,.75);opacity:0}
-.welcome:hover .dismiss,.welcome:focus-within .dismiss,#xrcc:has(.pet:hover) .dismiss{opacity:1}
+.dismiss{position:absolute;right:-8px;top:-8px;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--xrcc-border-default);border-radius:50%;background:rgba(0,0,0,.75);opacity:0;pointer-events:none}
+.bubble:hover .dismiss,.dismiss:focus-visible,#xrcc:has(.pet:hover) .dismiss{opacity:1;pointer-events:auto}
 .actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
 .welcome .actions{justify-content:flex-start}
+.handoff .actions{flex-wrap:wrap}
 .action{display:inline-flex;justify-content:center;align-items:center;min-width:96px;height:36px;padding:0 12px;border-radius:var(--xrcc-radius-md);color:var(--xrcc-text-accent);white-space:nowrap}
 .action.primary{background:var(--xrcc-action-primary-background-default)}
+.handoff .action.primary{padding-inline-start:10px}
 .action.secondary{border:1px solid var(--xrcc-text-accent)}
 .action:hover,.action:focus-visible{background:#493964;color:var(--xrcc-text-primary)}
 .alert{display:flex;align-items:flex-start;gap:12px;padding:16px;box-shadow:inset 0 0 0 1px var(--xrcc-border-faded);border-radius:var(--xrcc-radius-md);background:var(--xrcc-status-warning-background);color:var(--xrcc-text-primary)}
@@ -142,4 +144,5 @@ h1,h2{font-size:24px;line-height:32px;font-weight:700}
 }
 @media(max-height:670px){.bubble{bottom:122px;max-height:calc(100% - 168px);overflow:auto}.dismiss{top:4px;right:4px}.pet{bottom:16px}.pet-menu{bottom:66px}.mcp-panel{max-height:calc(100% - 56px);overflow:auto}}
 @media(max-height:670px){.bubble .prototype-controls,.mcp-panel .prototype-controls{position:fixed;top:auto;right:auto;left:16px;bottom:16px}}
+@media(hover:none){.dismiss{opacity:1;pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){.wait{animation:none}.switch,.switch img{transition:none}}
