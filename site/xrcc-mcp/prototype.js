@@ -146,17 +146,18 @@ function portRow() {
 }
 
 function promptSection(inSetup) {
-  const caption = inSetup?'<p class="prompt-caption">Connection instructions</p>':'';
+  const caption = inSetup?'<span class="prompt-caption">Connection instructions</span>':'';
   const preview = esc(promptText()).replace(/C:\/\S+/g,'<span class="prompt-path">$&</span>');
   return '<div class="prompt-section"><div class="prompt-header"><span class="info-label">'+labelWithInfo('Setup prompt','setup')+'</span></div>'
-    +'<div class="prompt-preview">'+caption+'<p class="prompt-text">'+preview+'</p></div>'
+    +'<button type="button" class="prompt-preview" data-action="copy" data-focus="copy-preview" aria-label="Copy setup prompt">'
+    +caption+'<span class="prompt-text">'+preview+'</span></button>'
     +(state.copyError?'<p class="port-error" role="alert">Could not copy the setup prompt. Try again.</p>':'')+'</div>';
 }
 
 function copyActions() {
   const label = state.copied?'Copied':state.hasCopied?'Copy again':'Copy prompt';
   const style = state.copied?' copied':state.hasCopied?' again':'';
-  return '<div class="actions"><button type="button" class="action primary copy'+style+'" data-action="copy">'
+  return '<div class="actions"><button type="button" class="action primary copy'+style+'" data-action="copy" data-focus="copy-button">'
     +'<span class="copy-icon" aria-hidden="true"></span><span>'+label+'</span></button></div>';
 }
 
