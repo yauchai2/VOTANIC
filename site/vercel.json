@@ -42,6 +42,11 @@
       "source": "/voyage360",
       "destination": "/voyage360/",
       "permanent": false
+    },
+    {
+      "source": "/voyage360-asset-panel",
+      "destination": "/voyage360-asset-panel/",
+      "permanent": false
     }
   ]
 }
