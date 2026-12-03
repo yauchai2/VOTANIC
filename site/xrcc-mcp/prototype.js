@@ -41,6 +41,11 @@ const risk = 'While MCP is on, any program on this computer can access XRCC. AI 
 const noRequest = 'No request received yet. Check the workspace and port in your AI client. Then ask your agent to read XRCC status.';
 const copyFeedbackMs = 2000;
 const params = new URLSearchParams(location.search);
+if (params.has('simulate')) {
+  const url = new URL(location.href);
+  url.searchParams.delete('simulate');
+  history.replaceState(history.state, '', url);
+}
 const styles = ['Modern','Future','Pixel'];
 const screens = {
   A1:{surface:'welcome'}, A2:{surface:'consent'}, A3:{surface:'setup',enabled:true},
@@ -196,7 +201,7 @@ function canSimulateConnection() {
 }
 
 function prototypeControls() {
-  if (params.get('simulate')!=='1'||!canSimulateConnection()) return '';
+  if (!canSimulateConnection()) return '';
   return '<aside class="prototype-controls" aria-label="Prototype controls"><span>Prototype</span>'
     +action('Simulate agent connection','simulate-connection','primary')+'</aside>';
 }
