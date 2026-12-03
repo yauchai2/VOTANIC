@@ -8,12 +8,12 @@ const setupPrompt = await fetch('./setup-prompt.txt').then(response => {
 
 const files = {
   logo:'8b371.svg', minimize:'8d412.svg', restore:'85595.svg', close:'6dec9.svg', pet:'3621f.png',
-  dismiss:'00331.svg', warning:'c3374.svg', info:'35cd7.svg', copy:'6ed04.svg', activeCopy:'01e09.svg',
-  copied:'565cd.svg', spinner:'3c9dc.svg', checked:'4ba35.svg', settings:'c4e22.svg', display:'de9c4.svg',
+  dismiss:'00331.svg', warning:'c3374.svg', info:'35cd7.svg',
+  spinner:'3c9dc.svg', checked:'4ba35.svg', settings:'c4e22.svg', display:'de9c4.svg',
   control:'a5012.svg', edit:'9c15a.svg', network:'859e3.svg', sketchfab:'e34d5.svg', security:'5b37a.svg',
   license:'f9d98.svg', devices:'6f5a0.svg', connections:'f08ec.svg', watermark:'6c57a.svg',
   settingsClose:'8cd3a.svg', modeInfo:'f5f1c.svg', resolutionInfo:'22d81.svg', fpsInfo:'e1316.svg',
-  preferenceInfo:'0c5ab.svg', hiddenPetInfo:'22f0a.svg', knob:'d6373.svg',
+  preferenceInfo:'0c5ab.svg', hiddenPetInfo:'22f0a.svg',
 };
 const tips = {
   port:'Local port used by your AI client. Range: 1024–65535.',
@@ -90,7 +90,7 @@ const promptText = () => setupPrompt.replace('127.0.0.1:8888','127.0.0.1:' + sta
 const action = (label,name,kind='secondary') =>
   '<button class="action '+kind+'" type="button" data-action="'+name+'">'+label+'</button>';
 const toggle = (checked,name,label,tip='') =>
-  '<button class="switch" type="button" role="switch" aria-checked="'+checked+'" aria-label="'+label+'" data-action="'+name+'"'+(tip?' data-tip="'+tip+'"':'')+'>'+image('knob')+'</button>';
+  '<button class="switch" type="button" role="switch" aria-checked="'+checked+'" aria-label="'+label+'" data-action="'+name+'"'+(tip?' data-tip="'+tip+'"':'')+'><span class="switch-knob" aria-hidden="true"></span></button>';
 const alert = text => '<div class="alert" role="note"><span class="alert-icon">'+image('warning')+'</span><p>'+text+'</p></div>';
 
 function appBar() {
@@ -157,7 +157,7 @@ function copyActions() {
   const label = state.copied?'Copied':state.hasCopied?'Copy again':'Copy prompt';
   const style = state.copied?' copied':state.hasCopied?' again':'';
   return '<div class="actions"><button type="button" class="action primary copy'+style+'" data-action="copy">'
-    +image(state.copied?'copied':'activeCopy')+'<span>'+label+'</span></button></div>';
+    +'<span class="copy-icon" aria-hidden="true"></span><span>'+label+'</span></button></div>';
 }
 
 function setupSurface() {
@@ -194,7 +194,7 @@ function mcpPanel() {
     +'<div class="server-header"><div class="status-line">'+spinner+'<span>MCP Server</span>'+badge+'</div>'
     +toggle(state.enabled,'mcp-toggle','MCP Server',state.enabled?'stop':'off')+'</div>'
     +(state.enabled?portRow()+promptSection(false)+(state.helpVisible?alert(noRequest):'')+copyActions()
-      :'<p class="lead">Enable MCP so an AI client can work with XRCC.</p>'+alert(risk))
+      :'<p>Enable MCP so an AI client can work with XRCC.</p>'+alert(risk))
     +prototypeControls()+'</section>';
 }
 
