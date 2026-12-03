@@ -44,7 +44,7 @@ img{display:block}
 .shortcut{margin-left:auto;font-size:12px;color:var(--xrcc-text-secondary)}
 .pet{position:absolute;right:40px;bottom:48px;width:104px;height:104px;display:grid;place-items:center;z-index:2}
 .pet img{width:104px;height:104px;object-fit:contain}
-.pet-menu{right:92px;bottom:100px;width:240px}
+.pet-menu{right:92px;bottom:100px;width:240px;min-height:154px}
 .pet-menu .style-label{padding:0 8px 4px;color:var(--xrcc-text-subtle);font-size:12px;line-height:18px}
 .pet-menu .segmented{margin:0 8px 4px}
 .bubble,.mcp-panel,.settings{border:1px solid var(--xrcc-border-default);border-radius:var(--xrcc-radius-lg)}
@@ -86,7 +86,6 @@ h1,h2{font-size:24px;line-height:32px;font-weight:700}
 .prompt-caption{font-size:12px;line-height:18px;color:var(--xrcc-text-secondary)}
 .prompt-text{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:60px}
 .mcp-panel{position:absolute;right:135px;top:48px;width:440px;max-width:calc(100% - 32px);padding:16px;z-index:3;display:flex;flex-direction:column;gap:16px;background:var(--xrcc-surface-canvas)}
-.mcp-panel.off{gap:8px}
 .mcp-panel .prompt-preview{background:var(--xrcc-surface-elevated)}
 .badge{border-radius:6px;padding:3px 8px;font-size:12px;line-height:18px;color:var(--xrcc-status-warning-text);background:var(--xrcc-status-warning-background);cursor:help;white-space:nowrap}
 .badge.verified{color:var(--xrcc-status-success-text);background:var(--xrcc-status-success-background)}
