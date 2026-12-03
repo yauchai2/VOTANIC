@@ -50,7 +50,8 @@ const styles = ['Modern','Future','Pixel'];
 const screens = {
   A1:{surface:'welcome'}, A2:{surface:'consent'}, A3:{surface:'setup',enabled:true},
   A4:{surface:'wait',enabled:true,copied:true,hasCopied:true}, A5:{surface:'handoff',enabled:true,verified:true},
-  A6:{surface:'wait',enabled:true,helpVisible:true,hasCopied:true}, B1:{surface:'panel',enabled:false},
+  A6:{surface:'wait',enabled:true,helpVisible:true,hasCopied:true}, A7:{surface:'mascot-status',enabled:true,verified:true},
+  B1:{surface:'panel',enabled:false},
   B2:{surface:'panel',enabled:true}, B3:{surface:'panel',enabled:true,waiting:true,copied:true,hasCopied:true},
   B4:{surface:'panel',enabled:true,verified:true}, B6:{surface:'panel',enabled:true,waiting:true,helpVisible:true,hasCopied:true},
   C1:{surface:null,menu:'pet',showPet:true}, C2:{surface:'settings',showPet:true}, C3:{surface:'settings',showPet:false},
@@ -124,7 +125,8 @@ function segmented() {
 
 function petControls() {
   if (!state.showPet) return '';
-  const pet = '<button class="pet" type="button" aria-label="Pet" aria-expanded="'+(state.surface==='welcome')+'" data-action="open-pet-welcome" data-tip="pet">'+image('pet')+'</button>';
+  const chatOpen = state.surface==='welcome'||state.surface==='mascot-status';
+  const pet = '<button class="pet" type="button" aria-label="Pet" aria-expanded="'+chatOpen+'" data-action="open-pet-chat" data-tip="pet">'+image('pet')+'</button>';
   if (state.menu!=='pet') return pet;
   return pet+'<div class="pet-menu" aria-label="Pet menu"><div class="pet-menu-style"><p class="style-label">Pet Style</p>'+segmented()+'</div>'
     +'<button class="menu-row" type="button" data-action="open-settings">Pet Settings</button>'
@@ -168,6 +170,10 @@ function setupSurface() {
     kind = ' welcome';
     content = heading('Connect an AI agent','I’m XR. I’ll guide you through setup.')
       +'<div class="actions">'+action('Set up now','start','primary')+action('Later','dismiss')+'</div>';
+  } else if (state.surface==='mascot-status') {
+    kind = ' mascot-status';
+    content = heading('MCP is on','Continue in your AI client.')
+      +'<div class="actions">'+action('Open MCP panel','open-panel','primary')+'</div>';
   } else if (state.surface==='consent') {
     content = heading('Enable MCP','Allow local AI tools to read and edit XRCC projects.','1')
       +alert(risk)+'<div class="actions">'+action('Cancel','cancel')+action('Enable MCP','enable','primary')+'</div>';
@@ -237,7 +243,7 @@ function currentScreen() {
   if (state.menu==='pet') return 'C1';
   if (surface==='panel') return !state.enabled?'B1':state.verified?'B4':state.helpVisible?'B6':state.waiting?'B3':'B2';
   if (surface==='wait') return state.helpVisible?'A6':'A4';
-  return ({welcome:'A1',consent:'A2',setup:'A3',handoff:'A5'})[surface]??'home';
+  return ({welcome:'A1',consent:'A2',setup:'A3',handoff:'A5','mascot-status':'A7'})[surface]??'home';
 }
 
 function render() {
@@ -381,7 +387,7 @@ app.addEventListener('click',event => {
     switch(name){
       case 'dismiss': case 'close-handoff': state.surface=null; break;
       case 'close-mascot': leaveSurface(); break;
-      case 'open-pet-welcome': if(!state.surface&&!state.verified) state.surface='welcome'; break;
+      case 'open-pet-chat': if(!state.surface) state.surface=state.verified?'mascot-status':'welcome'; break;
       case 'start':
         state.consentSource='welcome';
         if(state.enabled) state.surface=state.verified?'handoff':'setup';

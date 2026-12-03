@@ -57,7 +57,7 @@ img{display:block}
 .pet-menu .menu-row:hover,.pet-menu .menu-row:focus-visible{background:var(--xrcc-surface-header)}
 .bubble,.mcp-panel,.settings{border:1px solid var(--xrcc-border-default);border-radius:var(--xrcc-radius-lg)}
 .bubble{position:absolute;bottom:160px;right:40px;width:440px;max-width:calc(100% - 32px);padding:var(--xrcc-spacing-24);display:flex;flex-direction:column;gap:var(--xrcc-spacing-20);z-index:3;background:var(--xrcc-surface-panel);overflow:visible}
-.welcome{width:400px}
+.welcome,.mascot-status{width:400px}
 .dialog-heading{display:flex;flex-direction:column;gap:8px;min-width:0}
 .title-row{display:flex;align-items:center;gap:8px}
 .title-row h1{flex:1;min-width:0;font-size:var(--xrcc-typography-en-heading-3-size);line-height:var(--xrcc-typography-en-heading-3-line-height);font-weight:700}
@@ -67,7 +67,7 @@ h2{font-size:24px;line-height:32px;font-weight:700}
 .dismiss{position:absolute;right:-8px;top:-8px;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--xrcc-border-default);border-radius:50%;background:rgba(0,0,0,.75);opacity:0;pointer-events:none}
 .bubble:hover .dismiss,.bubble:has(:focus-visible) .dismiss,#xrcc:has(.pet:hover) .dismiss{opacity:1;pointer-events:auto}
 .actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
-.welcome .actions{justify-content:flex-start}
+.welcome .actions,.mascot-status .actions{justify-content:flex-start}
 .handoff .actions{flex-wrap:wrap}
 .action{display:inline-flex;justify-content:center;align-items:center;min-width:96px;height:36px;padding:0 12px;border-radius:var(--xrcc-radius-md);color:var(--xrcc-text-accent);white-space:nowrap}
 .action.primary{background:var(--xrcc-action-primary-background-default)}
