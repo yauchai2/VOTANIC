@@ -49,10 +49,10 @@ if (params.has('simulate')) {
 const styles = ['Modern','Future','Pixel'];
 const screens = {
   A1:{surface:'welcome'}, A2:{surface:'consent'}, A3:{surface:'setup',enabled:true},
-  A4:{surface:'wait',enabled:true,copied:true}, A5:{surface:'handoff',enabled:true,verified:true},
-  A6:{surface:'wait',enabled:true,helpVisible:true}, B1:{surface:'panel',enabled:false},
-  B2:{surface:'panel',enabled:true}, B3:{surface:'panel',enabled:true,waiting:true,copied:true},
-  B4:{surface:'panel',enabled:true,verified:true}, B6:{surface:'panel',enabled:true,waiting:true,helpVisible:true},
+  A4:{surface:'wait',enabled:true,copied:true,hasCopied:true}, A5:{surface:'handoff',enabled:true,verified:true},
+  A6:{surface:'wait',enabled:true,helpVisible:true,hasCopied:true}, B1:{surface:'panel',enabled:false},
+  B2:{surface:'panel',enabled:true}, B3:{surface:'panel',enabled:true,waiting:true,copied:true,hasCopied:true},
+  B4:{surface:'panel',enabled:true,verified:true}, B6:{surface:'panel',enabled:true,waiting:true,helpVisible:true,hasCopied:true},
   C1:{surface:null,menu:'pet',showPet:true}, C2:{surface:'settings',showPet:true}, C3:{surface:'settings',showPet:false},
 };
 
@@ -69,7 +69,7 @@ const showPet = readPreference('showPet',true);
 const state = {
   surface:showPet?'welcome':null,
   enabled:readPreference('enabled',false), consent:readPreference('consent',false), verified:false,
-  waiting:false, helpVisible:false, copied:false, copyError:false, showPet,
+  waiting:false, helpVisible:false, copied:false, hasCopied:false, copyError:false, showPet,
   petStyle:readPreference('petStyle','Pixel'), port:readPreference('port',8888), portError:'',
   menu:null, previousSurface:null, consentSource:'welcome', displayMode:'Window',
   resolution:'1920 x 1080 ( Recommended)', language:'English', capFps:false, updateNotices:false,
@@ -154,8 +154,10 @@ function promptSection(inSetup) {
 }
 
 function copyActions() {
-  return '<div class="actions"><button type="button" class="action primary copy'+(state.copied?' copied':'')+'" data-action="copy">'
-    +image(state.copied?'copied':'activeCopy')+'<span>'+(state.copied?'Copied':'Copy prompt')+'</span></button></div>';
+  const label = state.copied?'Copied':state.hasCopied?'Copy again':'Copy prompt';
+  const style = state.copied?' copied':state.hasCopied?' again':'';
+  return '<div class="actions"><button type="button" class="action primary copy'+style+'" data-action="copy">'
+    +image(state.copied?'copied':'activeCopy')+'<span>'+label+'</span></button></div>';
 }
 
 function setupSurface() {
@@ -273,6 +275,7 @@ async function copySetup() {
   try {
     await navigator.clipboard.writeText(promptText());
     state.copyError=false;
+    state.hasCopied=true;
     state.copied=true;
     if (state.surface==='setup') {
       state.surface='wait';
@@ -317,8 +320,9 @@ function updatePort(raw) {
   if (number!==state.port) {
     state.port=number;
     savePreference('port',number);
-    state.verified=false; state.copied=false; state.waiting=false; state.helpVisible=false;
+    state.verified=false; state.copied=false; state.hasCopied=false; state.waiting=false; state.helpVisible=false;
     clearTimeout(waitTimer);
+    clearTimeout(copyTimer);
     if (state.surface==='wait') state.surface='setup';
   }
   finishPortUpdate();
@@ -350,7 +354,7 @@ function leaveSurface() {
   else state.surface=null;
 }
 function enableMcp() {
-  state.enabled=true; state.consent=true; state.verified=false; state.waiting=false; state.helpVisible=false; state.copied=false;
+  state.enabled=true; state.consent=true; state.verified=false; state.waiting=false; state.helpVisible=false; state.copied=false; state.hasCopied=false;
   savePreference('enabled',true);
   savePreference('consent',true);
   state.surface=state.consentSource==='panel'?'panel':'setup';
@@ -391,7 +395,8 @@ app.addEventListener('click',event => {
       case 'mcp-toggle':
         if(state.enabled) {
           clearTimeout(waitTimer);
-          state.enabled=false; state.verified=false; state.waiting=false; state.helpVisible=false; state.copied=false;
+          clearTimeout(copyTimer);
+          state.enabled=false; state.verified=false; state.waiting=false; state.helpVisible=false; state.copied=false; state.hasCopied=false;
           savePreference('enabled',false);
         } else {
           state.consentSource='panel';

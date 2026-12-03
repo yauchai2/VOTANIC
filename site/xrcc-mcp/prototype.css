@@ -89,6 +89,7 @@ h2{font-size:24px;line-height:32px;font-weight:700}
 .action.copy{gap:4px;padding:0 12px 0 10px}
 .action.copy img{width:16px;height:16px}
 .action.copy.copied{padding-inline:12px}
+.action.copy.again{min-width:112px}
 .prompt-preview{min-width:0;background:var(--xrcc-surface-input);padding:16px;border-radius:var(--xrcc-radius-md);display:flex;flex-direction:column;gap:4px}
 .prompt-caption{font-size:12px;line-height:18px;color:var(--xrcc-text-subtle)}
 .prompt-text{font-size:12px;line-height:18px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:54px}
