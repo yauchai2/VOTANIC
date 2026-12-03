@@ -382,7 +382,7 @@ app.addEventListener('click',event => {
     switch(name){
       case 'dismiss': case 'close-handoff': state.surface=null; break;
       case 'close-mascot': leaveSurface(); break;
-      case 'open-pet-welcome': if(!state.surface) state.surface='welcome'; break;
+      case 'open-pet-welcome': if(!state.surface&&!state.verified) state.surface='welcome'; break;
       case 'start':
         state.consentSource='welcome';
         if(state.enabled) state.surface=state.verified?'handoff':'setup';
