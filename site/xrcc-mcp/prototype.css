@@ -65,7 +65,7 @@ h2{font-size:24px;line-height:32px;font-weight:700}
 .step{color:var(--xrcc-text-subtle);white-space:nowrap}
 .lead{color:var(--xrcc-text-secondary)}
 .dismiss{position:absolute;right:-8px;top:-8px;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--xrcc-border-default);border-radius:50%;background:rgba(0,0,0,.75);opacity:0;pointer-events:none}
-.bubble:hover .dismiss,.dismiss:focus-visible,#xrcc:has(.pet:hover) .dismiss{opacity:1;pointer-events:auto}
+.bubble:hover .dismiss,.bubble:has(:focus-visible) .dismiss,#xrcc:has(.pet:hover) .dismiss{opacity:1;pointer-events:auto}
 .actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
 .welcome .actions{justify-content:flex-start}
 .handoff .actions{flex-wrap:wrap}

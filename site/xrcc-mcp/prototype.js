@@ -23,7 +23,7 @@ const tips = {
   awaiting:'XRCC is waiting for the first valid request from your AI client.',
   off:'Enable MCP to allow local AI tools to access XRCC.',
   stop:'Disable access for local AI tools.',
-  dismiss:'Dismiss this welcome message.',
+  dismiss:'Close this Mascot message.',
   pet:'Right-click for Pet settings.',
   style:'Change how the Pet looks in XRCC.',
   mode:'Choose how XRCC appears on your display.',
@@ -180,9 +180,7 @@ function setupSurface() {
     content = heading('Test request received','XRCC received a valid request from your AI client.','','checked')
       +'<div class="actions">'+action('Close','close-handoff')+action('Open MCP panel','open-panel','primary')+'</div>';
   }
-  const close = state.surface==='welcome'
-    ? '<button type="button" class="dismiss" aria-label="Close Mascot message" data-action="close-mascot" data-tip="dismiss">'+image('dismiss')+'</button>'
-    : '';
+  const close = '<button type="button" class="dismiss" aria-label="Close Mascot message" data-action="close-mascot" data-tip="dismiss">'+image('dismiss')+'</button>';
   return '<section class="bubble'+kind+'" aria-labelledby="surface-title">'+content+prototypeControls()+close+'</section>';
 }
 
@@ -349,7 +347,7 @@ function openSettings() {
 }
 function leaveSurface() {
   if (state.menu) {state.menu=null; return;}
-  if (state.surface==='consent') state.surface=state.consentSource;
+  if (state.surface==='consent'&&state.consentSource==='panel') state.surface='panel';
   else if (state.surface==='settings') state.surface=state.previousSurface;
   else state.surface=null;
 }
