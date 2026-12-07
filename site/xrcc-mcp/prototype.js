@@ -23,18 +23,23 @@ const tips = {
 };
 const risk = 'While MCP is on, any program on this PC can access XRCC. AI edits can’t be undone in XRCC. Save first and work on a copy.';
 const instruction = 'Paste the prompt into your AI client and send it.';
+const retryInstruction = 'Retry in your AI client.';
 const noRequest = 'No request received yet. Check the workspace and port in your AI client. Then ask your agent to read XRCC status.';
 
 function readPreferences() {
   try {
     const settings = JSON.parse(localStorage.getItem(preferenceKey));
     if (settings && Number.isInteger(settings.port) && settings.port >= 1024 && settings.port <= 65535) {
-      return {enabled: settings.enabled === true, port: settings.port};
+      return {
+        enabled: settings.enabled === true,
+        port: settings.port,
+        lastVerifiedPort: settings.lastVerifiedPort === settings.port ? settings.port : null,
+      };
     }
   } catch {
     // The demo can run with storage disabled.
   }
-  return {enabled: false, port: 8888};
+  return {enabled: false, port: 8888, lastVerifiedPort: null};
 }
 
 const state = {
@@ -54,7 +59,11 @@ let setupPrompt = '';
 
 function savePreferences() {
   try {
-    localStorage.setItem(preferenceKey, JSON.stringify({enabled: state.enabled, port: state.port}));
+    localStorage.setItem(preferenceKey, JSON.stringify({
+      enabled: state.enabled,
+      port: state.port,
+      lastVerifiedPort: state.lastVerifiedPort,
+    }));
   } catch {
     // The current session still retains the selection.
   }
@@ -116,12 +125,13 @@ function portField(error) {
     + '" aria-describedby="port-hint"></form></div>';
 }
 
-function setupSection() {
+function setupSection(status) {
   const preview = escapeHtml(promptText()).replace(/C:\/[^\s]+/g, '<span class="prompt-path">$&</span>');
+  const retry = state.lastVerifiedPort === state.port && (status === 'ready' || status === 'awaiting');
   return '<div class="prompt-section"><div class="info-label"><span>Setup prompt</span>' + info('Setup prompt', 'setup')
     + '</div><button type="button" class="prompt-preview" data-action="copy" data-focus="prompt-preview" aria-label="Copy setup prompt"'
     + (setupPrompt ? '' : ' disabled') + '><span class="prompt-text">' + preview
-    + '</span></button><p class="prompt-instruction">' + instruction + '</p></div>';
+    + '</span></button><p class="prompt-instruction">' + (retry ? retryInstruction : instruction) + '</p></div>';
 }
 
 function copyFooter() {
@@ -147,7 +157,7 @@ function panel(status) {
       + '<div class="actions">' + action('Return to Offline Home', 'offline-home') + '</div>';
   } else {
     const error = state.portError || (status === 'conflict' ? conflict(state.port) : '');
-    body = portField(error) + (error ? notice(error, 'error') : '') + setupSection()
+    body = portField(error) + (error ? notice(error, 'error') : '') + setupSection(status)
       + (status === 'awaiting' && state.help ? notice(noRequest) : '') + copyFooter();
   }
   return '<section id="mcp-panel" class="mcp-panel" aria-label="MCP panel">' + header + body + '</section>';
@@ -258,6 +268,7 @@ function changePort(input) {
     state.portError = '';
     if (next !== state.port) {
       state.port = next;
+      state.lastVerifiedPort = null;
       state.reservedPort = null;
       state.agentContacted = false;
       state.verified = false;
@@ -279,7 +290,9 @@ function advanceConnection() {
   } else if (status === 'awaiting') {
     pauseWaiting();
     state.verified = true;
+    state.lastVerifiedPort = state.port;
     state.help = false;
+    savePreferences();
     announcement.textContent = 'Test request received. MCP is on.';
   }
 }
@@ -350,7 +363,7 @@ app.addEventListener('click', event => {
       break;
     case 'reset':
       Object.assign(state, {enabled: false, agentContacted: false, verified: false, online: false, panelOpen: true, port: 8888,
-        reservedPort: null, portError: '', portDraft: null, scenariosOpen: false});
+        lastVerifiedPort: null, reservedPort: null, portError: '', portDraft: null, scenariosOpen: false});
       resetCopy();
       resetWaiting();
       savePreferences();
