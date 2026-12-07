@@ -39,7 +39,7 @@ function readPreferences() {
 
 const state = {
   ...readPreferences(),
-  panelOpen: true, verified: false, online: false, help: false, reservedPort: null,
+  panelOpen: true, agentContacted: false, verified: false, online: false, help: false, reservedPort: null,
   copied: false, hasCopied: false, copyFailed: false, portDraft: null, portError: '',
   scenariosOpen: false,
 };
@@ -73,7 +73,8 @@ function serviceState() {
   if (!state.enabled) return 'off';
   if (state.online) return 'suspended';
   if (state.port === state.reservedPort) return 'conflict';
-  return state.verified ? 'on' : 'awaiting';
+  if (state.verified) return 'on';
+  return state.agentContacted ? 'awaiting' : 'ready';
 }
 
 function appBar(status) {
@@ -132,7 +133,7 @@ function copyFooter() {
 }
 
 function panel(status) {
-  const spin = status === 'suspended' || status === 'awaiting' && (state.copied || state.help);
+  const spin = status === 'suspended' || status === 'awaiting';
   const header = '<div class="server-header"><div class="status-line">' + (spin ? '<span class="wait" aria-hidden="true">'
     + image('spinner') + '</span>' : '') + '<span>MCP Server</span>' + statusBadge(status)
     + '</div><button class="switch" type="button" role="switch" aria-checked="' + state.enabled
@@ -153,8 +154,10 @@ function panel(status) {
 }
 
 function demoControls(status) {
-  const connection = status === 'awaiting' && state.panelOpen
-    ? '<aside class="connection-demo" aria-label="Connection simulation">' + action('Simulate agent connection', 'verify') + '</aside>' : '';
+  const canSimulate = state.panelOpen && (status === 'ready' || status === 'awaiting');
+  const demoLabel = status === 'awaiting' ? 'Simulate successful verification' : 'Simulate agent request';
+  const connection = canSimulate
+    ? '<aside class="connection-demo" aria-label="Connection simulation">' + action(demoLabel, 'advance-connection') + '</aside>' : '';
   const scenarios = state.scenariosOpen ? '<div class="scenario-actions">'
     + action(state.online ? 'Offline Home' : 'Online Home', state.online ? 'offline-home' : 'online-home', 'secondary')
     + (state.enabled && !state.online ? action(state.reservedPort === null ? 'Simulate port conflict' : 'Clear port conflict',
@@ -253,26 +256,34 @@ function changePort(input) {
     if (next !== state.port) {
       state.port = next;
       state.reservedPort = null;
+      state.agentContacted = false;
       state.verified = false;
       savePreferences();
       resetCopy();
       resetWaiting();
-      announcement.textContent = 'Port updated. Waiting for your agent.';
+      announcement.textContent = 'Port updated. Copy and send the setup prompt again.';
     }
   }
   render();
 }
 
-function verify() {
-  if (serviceState() !== 'awaiting') return;
-  pauseWaiting();
-  state.verified = true;
-  state.help = false;
-  announcement.textContent = 'Test request received. MCP is on.';
+function advanceConnection() {
+  const status = serviceState();
+  if (status === 'ready') {
+    state.agentContacted = true;
+    resetWaiting();
+    announcement.textContent = 'Agent request received. Awaiting verification.';
+  } else if (status === 'awaiting') {
+    pauseWaiting();
+    state.verified = true;
+    state.help = false;
+    announcement.textContent = 'Test request received. MCP is on.';
+  }
 }
 
 function toggleServer() {
   state.enabled = !state.enabled;
+  state.agentContacted = false;
   state.verified = false;
   state.reservedPort = null;
   state.portError = '';
@@ -308,7 +319,7 @@ app.addEventListener('click', event => {
     case 'window-restore': state.panelOpen = true; break;
     case 'mcp-toggle': toggleServer(); break;
     case 'copy': void copyPrompt(); return;
-    case 'verify': verify(); break;
+    case 'advance-connection': advanceConnection(); break;
     case 'scenarios': state.scenariosOpen = !state.scenariosOpen; break;
     case 'online-home':
       pauseWaiting();
@@ -323,6 +334,7 @@ app.addEventListener('click', event => {
       if (state.reservedPort === null) {
         pauseWaiting();
         state.reservedPort = state.port;
+        state.agentContacted = false;
         state.verified = false;
         resetCopy();
       } else {
@@ -334,7 +346,7 @@ app.addEventListener('click', event => {
       state.portDraft = null;
       break;
     case 'reset':
-      Object.assign(state, {enabled: false, verified: false, online: false, panelOpen: true, port: 8888,
+      Object.assign(state, {enabled: false, agentContacted: false, verified: false, online: false, panelOpen: true, port: 8888,
         reservedPort: null, portError: '', portDraft: null, scenariosOpen: false});
       resetCopy();
       resetWaiting();
@@ -353,8 +365,8 @@ document.addEventListener('keydown', event => {
   }
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.target.matches?.('input, textarea, select')) return;
   const letter = event.key.toLowerCase();
-  if (letter === 'v' && serviceState() === 'awaiting') {
-    verify();
+  if (letter === 'v' && ['ready', 'awaiting'].includes(serviceState())) {
+    advanceConnection();
     render();
   }
 });
