@@ -153,17 +153,19 @@ function panel(status) {
   return '<section id="mcp-panel" class="mcp-panel" aria-label="MCP panel">' + header + body + '</section>';
 }
 
-function demoControls(status) {
-  const canSimulate = state.panelOpen && (status === 'ready' || status === 'awaiting');
-  const demoLabel = status === 'awaiting' ? 'Simulate successful verification' : 'Simulate agent request';
-  const connection = canSimulate
-    ? '<aside class="connection-demo" aria-label="Connection simulation">' + action(demoLabel, 'advance-connection') + '</aside>' : '';
+function connectionDemo(status) {
+  if (status !== 'ready' && status !== 'awaiting') return '';
+  const label = status === 'awaiting' ? 'Simulate successful verification' : 'Simulate agent request';
+  return '<aside class="connection-demo" aria-label="Connection simulation">' + action(label, 'advance-connection') + '</aside>';
+}
+
+function scenarioControls() {
   const scenarios = state.scenariosOpen ? '<div class="scenario-actions">'
     + action(state.online ? 'Offline Home' : 'Online Home', state.online ? 'offline-home' : 'online-home', 'secondary')
     + (state.enabled && !state.online ? action(state.reservedPort === null ? 'Simulate port conflict' : 'Clear port conflict',
       'simulate-conflict', 'secondary') : '')
     + action('Reset prototype', 'reset', 'secondary') + '</div>' : '';
-  return connection + '<aside class="scenario" aria-label="Prototype controls">' + scenarios
+  return '<aside class="scenario" aria-label="Prototype controls">' + scenarios
     + '<button class="action secondary" type="button" data-action="scenarios" aria-expanded="' + state.scenariosOpen
     + '">Prototype scenarios</button></aside>';
 }
@@ -178,8 +180,9 @@ function render() {
   const status = serviceState();
   hideTooltip();
   app.dataset.state = status;
+  const dock = state.panelOpen ? '<div class="mcp-dock">' + panel(status) + connectionDemo(status) + '</div>' : '';
   app.innerHTML = appBar(status) + '<img class="home-art" src="./assets/home-current.png" alt="" draggable="false">'
-    + (state.panelOpen ? panel(status) : '') + demoControls(status);
+    + dock + scenarioControls();
   const sheet = app.querySelector('.mcp-panel');
   if (sheet) sheet.scrollTop = scroll;
   const restored = focus ? app.querySelector(focus) : null;
@@ -306,7 +309,7 @@ app.addEventListener('input', event => {
 app.addEventListener('click', event => {
   const control = event.target.closest('[data-action]');
   if (!control) {
-    if (state.panelOpen && !event.target.closest('.mcp-panel,.scenario,.connection-demo,.titlebar')) {
+    if (state.panelOpen && !event.target.closest('.mcp-dock,.scenario,.titlebar')) {
       state.panelOpen = false;
       render();
     }
