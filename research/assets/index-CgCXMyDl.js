@@ -1215,7 +1215,7 @@ Rosebud 讓網頁創作者由對話建立遊戲，再在同一個編輯器試玩
 4. **留意跨裝置可讀性與焦點提示。** 鎖定／開啟同時用文字和圖示標示，較容易跨螢幕辨認；方向鍵大小、暗色對比、鍵盤焦點及觸控體驗需在目標裝置實測。
 `,li=`# AI 遊戲創作介面參考庫
 
-八個值得參考的做法和六個反面例子，每張附公開實況截圖、官方畫面或影片定格，並說明對 **CaveOS** 的設計判斷（採用／調整／略過）。[完整報告](report.md) · [六張精選圖卡](synthesis.md#精選圖卡上半)
+八個值得參考的做法和六個反面例子，每張附公開實況截圖、官方畫面或影片定格，並提供對 **CaveOS** 的初步參考建議（採用／調整／略過），供團隊討論。[完整報告](report.md) · [六張精選圖卡](synthesis.md#精選圖卡上半)
 
 ## 八個值得參考的做法
 
@@ -1478,7 +1478,7 @@ Create 是手機創作工具，Studio 是瀏覽器編輯器。官方稱兩者共
 
 本頁收集跨平台判斷。優先四平台的存取、時間碼及來源差異見[本輪公開研究](execution/priority-access.md)，其餘產品的操作與來源詳見平台紀錄。完整分析見[圖解研究報告](report.md)及[附圖參考庫](reference-library.md)。各平台已驗證及仍待驗證的步驟見[研究覆核](execution/acceptance.md)。
 
-## 決策摘要
+## 初步觀察
 
 - Pillowfort 的圈選標註示範讓目標一眼可見。CaveOS 要驗證的是把圈選綁定至具名物件後，換視角或協作檢視時是否仍能辨認同一個物件。
 - Rosebud 的試玩與發佈更新是兩個獨立步驟。CaveOS 應將編輯中的試玩版與已發佈版本清楚分開，試玩通過後才按發佈更新玩家端。
@@ -1792,7 +1792,7 @@ Meta’s official page describes Create as a phone app and Studio as a browser e
 Prioritise verification around CaveOS’s open product questions: single-object scope and offline ZIP execution on the Google tools, direct parameter editing on the Tencent tools, real project files for CraftBuddy’s Unity claim, and reopening Rosebud’s hosted page after Publish update alongside full project download. If shared spaces become an early CaveOS scenario, run a focused prototype test for cross-viewpoint targeting, version switching and rollback. [Research coverage and validation](execution/acceptance.en.md)
 `,Cu=`# AI Game Creation Interface Reference Library
 
-Eight patterns and six anti-patterns, each paired with a live capture, official product image or demo frame and a **Steal / Adapt / Ignore** recommendation for **CaveOS**. [Full report](report.en.md) · [Open the presentation](#/present/full/library-strong-start)
+Eight patterns and six anti-patterns, each paired with a live capture, official product image or demo frame and a preliminary **Steal / Adapt / Ignore** note for **CaveOS** discussion. [Full report](report.en.md) · [Open the presentation](#/present/full/library-strong-start)
 
 ## Eight patterns
 
